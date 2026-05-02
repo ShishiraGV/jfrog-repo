@@ -1,0 +1,29 @@
+name: Build and Upload to JFrog
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Make build script executable
+      run: chmod +x build.sh
+
+    - name: Run build
+      run: ./build.sh
+
+    - name: Archive artifact
+      run: zip -r build.zip build/
+
+    - name: Upload to JFrog Artifactory
+      run: |
+        curl -H "Authorization: Bearer ${{ secrets.JFROG_TOKEN }}" \
+             -T build.zip \
+             "${{ secrets.JFROG_URL }}/artifactory/my-repo/build.zip"
